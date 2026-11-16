@@ -2,21 +2,21 @@
   "config": {
     "step": {
       "user": {
-        "title": "Enroll this hub with Oasira Care",
-        "description": "In Oasira Care, open Facility & Device Management and create an enrollment code for this hub. Codes are single-use and expire.",
+        "title": "Enroll this hub with Oasira",
+        "description": "Create a hub enrollment code in Oasira Care's Facility & Device Management or Oasira Property's Property Settings. The integration identifies the product from the enrollment response. Codes are single-use and expire.",
         "data": {
-          "api_url": "Oasira Care API URL",
+          "api_url": "Oasira API URL",
           "enrollment_code": "Enrollment code",
           "node_name": "Hub name"
         },
         "data_description": {
-          "api_url": "Base URL of the Oasira Care API, without /v1.",
-          "node_name": "Shown in Oasira Care so you can tell hubs apart."
+          "api_url": "Care: API base URL without /v1. Property: API base URL ending in /api.",
+          "node_name": "Shown in Oasira so you can tell hubs apart."
         }
       },
       "reauth_confirm": {
         "title": "Re-enroll this hub",
-        "description": "This hub's access to {facility} ({node}) was revoked or lost. Enter a new enrollment code for the same facility.",
+        "description": "This hub's access to {facility} ({node}) was revoked or lost. Enter a new enrollment code for the same facility or property.",
         "data": {
           "enrollment_code": "Enrollment code"
         }
@@ -25,13 +25,13 @@
     "error": {
       "invalid_url": "Enter a valid URL using http or https",
       "invalid_code": "The enrollment code is invalid, expired or already used.",
-      "cannot_connect": "Unable to reach the Oasira Care API. Check the URL and network.",
+      "cannot_connect": "Unable to reach the Oasira API or interpret its response. Check the URL and network.",
       "unknown": "An unexpected error occurred. Please try again later."
     },
     "abort": {
       "already_configured": "This hub is already enrolled.",
       "reauth_successful": "Hub re-enrolled successfully",
-      "wrong_facility": "That code belongs to a different facility than this hub.",
+      "wrong_facility": "That code belongs to a different product, facility or property than this hub.",
       "legacy_entry": "This entry used the old account sign-in. Remove it and add the integration again with an enrollment code.",
       "single_instance_allowed": "Only one hub can be enrolled per Home Assistant instance. Remove the existing entry first."
     }
@@ -40,7 +40,7 @@
     "step": {
       "init": {
         "title": "Oasira Options",
-        "description": "Tune presence streaming to the Oasira Care API. Updates are only sent when a state changes, so the hub stays quiet. Raise a no-movement alert after a quiet period, and set how often unchanged areas are refreshed.",
+        "description": "Tune presence streaming to the enrolled Oasira API. Updates are only sent when a state changes, so the hub stays quiet. Raise a no-movement alert after a quiet period, and set how often unchanged areas are refreshed.",
         "data": {
           "care_api_url": "Care API URL",
           "care_api_key": "Facility ingest key",
@@ -49,7 +49,7 @@
         },
         "data_description": {
           "no_movement_minutes": "Raise one no-movement alert per area after this much quiet time. Auto-resolves on next motion.",
-          "summary_interval_minutes": "How often an area whose state did not change is re-sent, so Care keeps a heartbeat. Set to 0 to only send on state changes."
+          "summary_interval_minutes": "How often an area whose state did not change is re-sent as a heartbeat. Set to 0 to only send on state changes."
         }
       }
     },
@@ -76,7 +76,7 @@
     },
     "send_event": {
       "name": "Send Care event",
-      "description": "Send a custom event to the Oasira Care API (telemetry for most types, alerts for safety types)."
+      "description": "Send a custom event to the enrolled Oasira API (telemetry for most types, alerts for safety types)."
     }
   }
 }

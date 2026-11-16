@@ -1,8 +1,7 @@
 """Config flow for Oasira integration.
 
-Each Home Assistant hub is enrolled as a node of a facility: an admin issues a
-one-time enrollment code in Oasira Care, and the hub exchanges it for its own
-revocable API key. No user account or OAuth login is involved.
+Each Home Assistant hub is enrolled in an Oasira Care facility or an Oasira
+Property property using a one-time code and a revocable API key.
 """
 
 import logging
@@ -35,6 +34,9 @@ CONF_NODE_ID = "node_id"
 CONF_NODE_NAME = "node_name"
 CONF_FACILITY_ID = "facility_id"
 CONF_FACILITY_NAME = "facility_name"
+CONF_PRODUCT = "product"
+PRODUCT_CARE = "care"
+PRODUCT_PROPERTY = "property"
 
 
 class EnrollmentError(Exception):
@@ -55,7 +57,7 @@ async def _async_enroll(hass, api_url: str, code: str, node_name: str) -> dict[s
     session = async_get_clientsession(hass)
     try:
         async with session.post(
-            f"{api_url}/ingest/enroll",
+            f"{api_url}/api/ingest/enroll",
             json={"code": code, "node_name": node_name},
             timeout=aiohttp.ClientTimeout(total=15),
         ) as response:
@@ -65,11 +67,30 @@ async def _async_enroll(hass, api_url: str, code: str, node_name: str) -> dict[s
                 raise EnrollmentError("cannot_connect")
             data = await response.json()
     except (aiohttp.ClientError, TimeoutError) as err:
-        _LOGGER.warning("Could not reach Oasira Care API at %s: %s", api_url, err)
+        _LOGGER.warning("Could not reach Oasira API at %s: %s", api_url, err)
         raise EnrollmentError("cannot_connect") from err
 
-    if not all(data.get(k) for k in ("api_key", "node_id", "facility_id")):
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(k), str) and data[k]
+        for k in ("api_key", "node_id")
+    ):
         raise EnrollmentError("cannot_connect")
+    product = data.get("product")
+    if product is None:
+        product = PRODUCT_PROPERTY if data.get("property_id") else PRODUCT_CARE
+    if product not in (PRODUCT_CARE, PRODUCT_PROPERTY):
+        raise EnrollmentError("cannot_connect")
+    if product == PRODUCT_CARE and data.get("property_id") is not None:
+        raise EnrollmentError("cannot_connect")
+    scope_id = data.get("property_id") if product == PRODUCT_PROPERTY else data.get("facility_id")
+    scope_name = data.get("property_name") if product == PRODUCT_PROPERTY else data.get("facility_name")
+    if not isinstance(scope_id, str) or not scope_id:
+        raise EnrollmentError("cannot_connect")
+    if product == PRODUCT_PROPERTY and data.get("facility_id") not in (None, scope_id):
+        raise EnrollmentError("cannot_connect")
+    data[CONF_PRODUCT] = product
+    data[CONF_FACILITY_ID] = scope_id
+    data[CONF_FACILITY_NAME] = scope_name if isinstance(scope_name, str) and scope_name else scope_id
     return data
 
 
@@ -81,7 +102,7 @@ def _normalize_url(value: str) -> str | None:
 
 
 class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Enroll this Home Assistant hub as a node of an Oasira Care facility."""
+    """Enroll this Home Assistant hub with Oasira Care or Oasira Property."""
 
     VERSION = 2
 
@@ -120,9 +141,11 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 else:
                     await self.async_set_unique_id(result["node_id"])
                     self._abort_if_unique_id_configured()
-                    facility = result.get("facility_name") or result["facility_id"]
+                    facility = result[CONF_FACILITY_NAME]
+                    product = result[CONF_PRODUCT]
+                    product_name = "Oasira Property" if product == PRODUCT_PROPERTY else "Oasira Care"
                     return self.async_create_entry(
-                        title=f"{facility} - {result.get('node_name') or node_name}",
+                        title=f"{product_name} - {facility} - {result.get('node_name') or node_name}",
                         data={
                             CONF_API_URL: api_url,
                             CONF_API_KEY: result["api_key"],
@@ -130,6 +153,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             CONF_NODE_NAME: result.get("node_name") or node_name,
                             CONF_FACILITY_ID: result["facility_id"],
                             CONF_FACILITY_NAME: facility,
+                            CONF_PRODUCT: product,
                         },
                     )
 
@@ -176,7 +200,13 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except EnrollmentError as err:
                 errors["base"] = err.reason
             else:
-                if result["facility_id"] != entry.data.get(CONF_FACILITY_ID):
+                if (
+                    result[CONF_FACILITY_ID] != entry.data.get(CONF_FACILITY_ID)
+                    or (
+                        entry.data.get(CONF_PRODUCT) is not None
+                        and result[CONF_PRODUCT] != entry.data[CONF_PRODUCT]
+                    )
+                ):
                     return self.async_abort(reason="wrong_facility")
                 return self.async_update_reload_and_abort(
                     entry,
@@ -185,6 +215,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         **entry.data,
                         CONF_API_KEY: result["api_key"],
                         CONF_NODE_ID: result["node_id"],
+                        CONF_PRODUCT: result[CONF_PRODUCT],
                     },
                     reason="reauth_successful",
                 )

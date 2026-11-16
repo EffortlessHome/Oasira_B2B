@@ -1653,7 +1653,7 @@ class CareStreamer:
                 if response.status in (401, 403):
                     self._auth_failed = True
                     _LOGGER.error(
-                        "Care API rejected this node's key; streaming paused until the node is re-enrolled"
+                        "Oasira API rejected this node's key; streaming paused until the node is re-enrolled"
                     )
                     if self._on_auth_failed is not None:
                         self._on_auth_failed()
@@ -1662,12 +1662,12 @@ class CareStreamer:
                     # Retrying a rejected batch would block the queue forever; drop it.
                     if response.status < 500:
                         _LOGGER.error(
-                            "Care API rejected %s batch (%s); dropping it", path, response.status
+                            "Oasira API rejected %s batch (%s); dropping it", path, response.status
                         )
                         return True
-                    _LOGGER.warning("Care API error %s; will retry", response.status)
+                    _LOGGER.warning("Oasira API error %s; will retry", response.status)
                     return False
                 return True
         except (ClientError, asyncio.TimeoutError) as err:
-            _LOGGER.warning("Care API unreachable (%s); will retry", err)
+            _LOGGER.warning("Oasira API unreachable (%s); will retry", err)
             return False

@@ -5,7 +5,7 @@ This directory contains the Home Assistant custom integration for Oasira Busines
 The integration provides local Home Assistant entities for security, presence,
 doors, windows, environmental monitoring, lights, covers, and switches, plus
 area and label management services, motion and security sensor groups, and
-optional Oasira Care API streaming and backup support.
+Oasira Care or Oasira Property API streaming and backup support.
 
 ## Functional Scope
 
@@ -22,16 +22,16 @@ optional Oasira Care API streaming and backup support.
 * Presence, door, window, smoke, moisture, and carbon monoxide group sensors
 * Environmental sensors for illuminance, temperature, and humidity
 
-### Care API Streaming and Backups
+### Oasira API Streaming and Backups
 
-* Event-driven presence streaming to an Oasira Care API when a Care API URL and facility ingest key are configured. Only high-signal transitions are sent — not every state change:
+* Event-driven presence streaming to the enrolled Oasira Care or Oasira Property API (or to Care using legacy URL and key options). Only high-signal transitions are sent — not every state change:
   * **Alerts** (`/ingest/alerts`): smoke, CO, gas, water, alarm, fall detected, panic button, low battery (binary + numeric, hysteresis), device offline (connectivity + prolonged unavailable), cold/heat, sound/vibration, firmware update, tamper/problem, plus derived `no_movement` (per area, configurable), `door_left_open` (after 5 min), `device_offline` (after 10 min), and hysteresis threshold alerts for temperature, humidity, CO₂ and PM2.5. All auto-resolve and are idempotent via `external_id`.
   * **Discrete telemetry** (`/ingest/telemetry`): motion (debounced per area to at most one event per 5 min), door/window/garage opened/closed, person home/away (debounced), lock state, in-bed/out-of-bed, alarm arm/disarm, face-recognition detections, and HA `event` triggers (fall events become alerts).
   * **Presence summaries**: one compact reading per area when the area's presence state changes (someone arrives, a door opens, the alarm is armed, in-bed, low battery, a device drops offline), carrying `last_movement_at`, `minutes_since_movement`, occupied/empty, open doors, lights/alarm/in-bed state, persons-at-home, averaged temp/humidity/CO₂, low-battery/offline counts, and `last_fall_at`. Continuous values (temperature, humidity, minutes since movement) are excluded from the change detection, so they never trigger a send on their own.
 * **Change-driven sending**: a reading is only sent when the value for that device actually changes (e.g. `on` → `off`, `off` → `unavailable`). Unchanged states are never re-sent. Occurrence events (motion, face recognition, HA events, manual `send_event`) are exempt because each one is a distinct event.
 * Discovery is zero-config: sensors are matched by HA `device_class` and grouped by area. Assign an entity to an area and it is picked up automatically. Hidden, category, and disabled entities are skipped.
 * `send_event` service to push a custom event from an automation (safety types become alerts, everything else becomes telemetry).
-* Oasira Care appears as a backup location in Home Assistant's native backup feature once enrolled or once the Care API options are set
+* Oasira Care or Oasira Property appears as a backup location in Home Assistant's native backup feature once enrolled; legacy Care API options use Oasira Care.
 
 ### Automation Assets and UX
 

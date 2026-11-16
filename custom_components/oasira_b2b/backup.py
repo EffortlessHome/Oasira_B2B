@@ -1,4 +1,4 @@
-"""Oasira Care backup agent: stores Home Assistant backups in the Oasira Care API."""
+"""Backup agent storing Home Assistant backups in the enrolled Oasira API."""
 
 from __future__ import annotations
 
@@ -32,18 +32,20 @@ CHUNK_SIZE = 1024 * 1024
 
 
 class BackupAgentUnreachableError(BackupAgentError):
-    """The Oasira Care API could not be reached."""
+    """The Oasira API could not be reached."""
 
     error_code = "backup_agent_unreachable"
-    _message = "The Oasira Care API is unreachable."
+    _message = "The Oasira API is unreachable."
 
 
 async def async_get_backup_agents(hass: HomeAssistant, **kwargs: Any) -> list[BackupAgent]:
-    """Return the Care API agent once the node has API credentials."""
+    """Return the API agent once the node has credentials."""
     credentials = hass.data.get(DOMAIN, {}).get(DATA_CREDENTIALS)
     if credentials is None:
         return []
-    return [CareBackupAgent(hass, *credentials)]
+    entry = hass.data.get(DOMAIN, {}).get("config_entry")
+    product = entry.data.get("product") if entry else None
+    return [CareBackupAgent(hass, *credentials, product=product)]
 
 
 @callback
@@ -71,26 +73,30 @@ def async_notify_backup_listeners(hass: HomeAssistant) -> None:
 
 
 class CareBackupAgent(BackupAgent):
-    """Backup agent backed by /ingest/backups on the Oasira Care API."""
+    """Backup agent backed by /ingest/backups on the Oasira API."""
 
     domain = DOMAIN
     name = "Oasira Care"
 
-    def __init__(self, hass: HomeAssistant, base_url: str, api_key: str) -> None:
+    def __init__(
+        self, hass: HomeAssistant, base_url: str, api_key: str, *, product: str | None = None
+    ) -> None:
         self._hass = hass
         self._base_url = base_url.rstrip("/")
         self._headers = {"Authorization": f"Bearer {api_key}"}
+        if product == "property":
+            self.name = "Oasira Property"
         self.unique_id = "care_api"
 
     def _check(self, status: int, backup_id: str | None = None) -> None:
         if status == 404 and backup_id is not None:
             raise BackupNotFound(f"Backup {backup_id} not found")
         if status in (401, 403):
-            raise BackupAgentError("Oasira Care API rejected this node's key")
+            raise BackupAgentError("Oasira API rejected this node's key")
         if status == 413:
-            raise BackupAgentError("Backup exceeds the Oasira Care API upload limit")
+            raise BackupAgentError("Backup exceeds the Oasira API upload limit")
         if status >= 400:
-            raise BackupAgentError(f"Oasira Care API returned HTTP {status}")
+            raise BackupAgentError(f"Oasira API returned HTTP {status}")
 
     async def async_download_backup(
         self, backup_id: str, **kwargs: Any

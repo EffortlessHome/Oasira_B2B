@@ -46,7 +46,7 @@ set_in_bed_state:
         boolean:
 
 send_event:
-  description: Send a custom event to the Oasira Care API. Safety-like event types (smoke, carbon_monoxide, gas_leak, water_leak, security, no_movement, ...) become alerts; everything else becomes a telemetry reading.
+  description: Send a custom event to the enrolled Oasira API. Safety-like event types (smoke, carbon_monoxide, gas_leak, water_leak, security, no_movement, ...) become alerts; everything else becomes a telemetry reading.
   fields:
     event_type:
       description: Event type to report (e.g. motion, door, person, no_movement, smoke)
@@ -78,4 +78,3 @@ send_event:
       required: false
       selector:
         text:
-

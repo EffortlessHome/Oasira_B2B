@@ -3,12 +3,13 @@
 [![HACS Badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 [![Version](https://img.shields.io/badge/version-1.2.6-blue.svg)](https://github.com/EffortlessHome/Oasira_B2B)
 
-Oasira Business connects a Home Assistant hub to an Oasira Care facility and
-provides local entities, automations, services, and optional Care API streaming.
+Oasira Business connects a Home Assistant hub to an Oasira Care facility or
+Oasira Property property and provides local entities, automations, services,
+streaming and backups.
 
 ## Available functionality
 
-- Enroll one Home Assistant hub per installation in an Oasira Care facility.
+- Enroll one Home Assistant hub per installation in an Oasira Care facility or Oasira Property property.
 - Provide Home Assistant entities for security, presence, doors, windows,
   environmental monitoring, lights, covers, switches, and speech-to-text.
   Speech-to-text is available for account-based entries; enrolled hub entries
@@ -28,7 +29,7 @@ provides local entities, automations, services, and optional Care API streaming.
 
 The integration is cloud-connected (`cloud_polling`). Home Assistant
 automations and entity management run in Home Assistant; API-backed functions
-and optional Care streaming require network access to Oasira Care.
+and streaming require network access to the enrolled Oasira API.
 
 ## Installation
 
@@ -51,14 +52,17 @@ and optional Care streaming require network access to Oasira Care.
 The integration supports one configured hub per Home Assistant instance. In
 the integration setup form, provide:
 
-- **API URL**: the Oasira Care API base URL using HTTP or HTTPS, with or without a trailing `/v1`.
-- **Enrollment code**: a one-time code issued from Oasira Care's facility hub
-  provisioning workflow.
+- **API URL**: for Care, the API base URL using HTTP or HTTPS, with or without
+  a trailing `/v1`; for Property, the API base URL ending in `/api`.
+- **Enrollment code**: a one-time code issued from Care's facility hub
+  provisioning workflow or Property's Settings → Property → Hub Provisioning.
 - **Hub name**: optional; defaults to the Home Assistant location name.
 
-Enrollment associates the hub with the facility and provisions a hub API key.
+Enrollment identifies Care or Property from the API response, shows the product
+in the integration title, and provisions a hub API key for that facility or property.
 If the key is revoked or lost, re-enroll the hub with a new code from the same
-facility.
+product and facility or property. Existing entries continue working; entries
+created before product identification acquire it when re-enrolled.
 
 Account-based legacy entries can also configure an optional Care API URL and
 facility ingest key in the integration options. Configure both values or leave
@@ -88,7 +92,7 @@ Service field definitions are in
 
 ### Configuration Backups
 
-Once the node is enrolled (or the Care API URL/key options are set), **Oasira Care** appears as a backup location in Home Assistant's native backup feature (Settings → System → Backups). Select it as a location in the automatic backup settings, or when creating a manual backup. Home Assistant creates, encrypts, schedules and prunes the backups (retention is configured in HA), and restoring from an Oasira Care backup uses HA's normal restore flow. Backups are stored in the Care API, which limits uploads to 100 MB; larger backups fail with an error.
+Once the node is enrolled (or the Care API URL/key options are set), **Oasira Care** or **Oasira Property** appears as a backup location in Home Assistant's native backup feature (Settings → System → Backups). Select it as a location in the automatic backup settings, or when creating a manual backup. Home Assistant creates, encrypts, schedules and prunes the backups (retention is configured in HA), and restoring uses HA's normal restore flow. Backups are stored in the enrolled API, which limits uploads to 100 MB; larger backups fail with an error.
 
 ## Requirements
 

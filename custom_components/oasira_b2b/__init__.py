@@ -281,7 +281,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if care_api_url and care_api_key:
         if not is_valid_care_api_url(care_api_url):
             raise HomeAssistantError(
-                "The Oasira Care API URL must be a valid HTTP or HTTPS URL."
+                "The Oasira API URL must be a valid HTTP or HTTPS URL."
             )
         streamer = CareStreamer(
             hass,
@@ -600,5 +600,4 @@ async def loaddevicegroups(calldata) -> None:
     """Load device groups."""
     hass = HASSComponent.get_hass()
     await async_setup_devicegroup(hass)
-
 
