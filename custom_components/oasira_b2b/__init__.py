@@ -3,6 +3,16 @@
 # Main setup
 from .oasira_common.oasira_common.b2b import *  # noqa: F403
 
+# Oasira API Client
+from .oasira_common.oasira_common.oasira import (  # noqa: F401
+    OasiraAPIClient,
+    OasiraAPIError,
+    CUSTOMER_API,
+    SECURITY_API,
+    FIREBASE_AUTH_URL,
+    FIREBASE_TOKEN_URL,
+)
+
 # Common shared classes and utilities
 from .oasira_common.oasira_common.alarm_control_panel import AlarmControlPanel  # noqa: F401
 from .oasira_common.oasira_common.area_manager import AreaManager  # noqa: F401
@@ -112,6 +122,13 @@ __all__ = [
     "async_setup_entry",
     "async_unload_entry",
     "async_migrate_entry",
+    # Oasira API
+    "OasiraAPIClient",
+    "OasiraAPIError",
+    "CUSTOMER_API",
+    "SECURITY_API",
+    "FIREBASE_AUTH_URL",
+    "FIREBASE_TOKEN_URL",
     # Core classes
     "HASSComponent",
     "AreaManager",
