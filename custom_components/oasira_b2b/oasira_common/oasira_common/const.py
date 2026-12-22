@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 # Supervisor Addon constants
 OASIRA_SUPERVISOR_ADDON_REPOSITORY = "oasira-addon-repository"
-OASIRA_SUPERVISOR_ADDON_SLUG = "oasira-addon"
+OASIRA_SUPERVISOR_ADDON_SLUG = "oasira_cloud_bridge"
 
 from homeassistant.components.binary_sensor import (
     DOMAIN as BINARY_SENSOR_DOMAIN,
@@ -22,7 +22,7 @@ from homeassistant.components.switch.const import DOMAIN as SWITCH_DOMAIN
 VERSION = "1.1.25"
 NAME = "Oasira"
 name_internal = "oasira"
-DOMAIN = "oasira_b2b"
+DOMAIN = "oasira_b2c"
 
 
 # Labels we want to ensure exist

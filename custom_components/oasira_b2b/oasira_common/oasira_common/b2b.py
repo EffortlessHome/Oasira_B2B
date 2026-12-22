@@ -51,8 +51,8 @@ ATTR_DATA = "data"
 
 from .area_manager import AreaManager
 from .backup import async_notify_backup_listeners
-from ...card import async_register_card
-from ...care_stream import (
+from .card import async_register_card
+from .care_stream import (
     CONF_CARE_API_KEY,
     CONF_CARE_API_URL,
     CONF_NO_MOVEMENT_MINUTES,
@@ -67,7 +67,7 @@ from .auto_area import AutoArea
 from .oasira import OasiraAPIClient, OasiraAPIError
 from .auth_helper import ensure_valid_id_token, refresh_firebase_id_token, safe_api_call
 
-from ...const import (
+from .const import (
     DOMAIN,
     LABELS,
     NAME,
@@ -78,8 +78,7 @@ from ...const import (
 
 
 from .deviceclassgroupsync import async_setup_devicegroup
-from .blueprint_deploy import async_deploy_blueprints
-from .ha_helpers import HASSComponent
+from .oasira_common.oasira_common.blueprint_deploy import async_deploy_blueprints
 from .event import EventHandler
 from .MotionSensorGrouper import MotionSensorGrouper
 
@@ -104,6 +103,25 @@ LOCATION_SERVICE_SCHEMA = vol.Schema(
 
 _LOGGER = logging.getLogger(__name__)
 LEGACY_DOMAIN = "oasira"
+
+
+
+class HASSComponent:
+    """Hasscomponent."""
+
+    # Class-level property to hold the hass instance
+    hass_instance = None
+
+    @classmethod
+    def set_hass(cls, hass: HomeAssistant) -> None:
+        """Set Hass."""
+        cls.hass_instance = hass
+
+    @classmethod
+    def get_hass(cls):
+        """Get Hass."""
+        return cls.hass_instance
+
 
 
 
@@ -426,8 +444,7 @@ async def add_label_to_entity(call: ServiceCall) -> None:
 async def handle_deploy_latest_config(call: ServiceCall) -> None:
     """Deploy shared and integration-local blueprints."""
     hass = HASSComponent.get_hass()
-    integration_dir = Path(__file__).resolve().parents[2]
-    await async_deploy_blueprints(hass, str(integration_dir))
+    await async_deploy_blueprints(hass, os.path.dirname(os.path.abspath(__file__)))
 
 
 @callback
@@ -596,3 +613,4 @@ async def loaddevicegroups(calldata) -> None:
     """Load device groups."""
     hass = HASSComponent.get_hass()
     await async_setup_devicegroup(hass)
+
