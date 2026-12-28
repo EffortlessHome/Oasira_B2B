@@ -11,8 +11,7 @@
     "scrape",
     "rest",
     "energy",
-    "backup",
-    "hassio"
+    "backup"
   ],
   "documentation": "https://www.oasira.ai",
   "iot_class": "cloud_polling",
