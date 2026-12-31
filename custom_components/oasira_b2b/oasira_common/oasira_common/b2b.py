@@ -40,7 +40,10 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceRegistry
-from homeassistant.helpers.service import async_register_admin_service
+from homeassistant.helpers.service import (
+    async_register_admin_service,
+    async_set_service_schema,
+)
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
@@ -475,6 +478,27 @@ def register_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
             }
         ),
     )
+    async_set_service_schema(
+        hass,
+        "oasira",
+        "update_entity",
+        {
+            "name": "Update entity",
+            "description": "Update an entity in the entity registry with an area.",
+            "fields": {
+                "entity_id": {
+                    "description": "The entity to update",
+                    "required": True,
+                    "selector": {"entity": {}},
+                },
+                "area_id": {
+                    "description": "The new area to assign to the entity",
+                    "required": True,
+                    "selector": {"area": {}},
+                },
+            },
+        },
+    )
     async_register_admin_service(
         hass,
         DOMAIN,
@@ -493,6 +517,27 @@ def register_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
         schema=vol.Schema(
             {vol.Required("entity_id"): cv.entity_id, vol.Required("label"): cv.string}
         ),
+    )
+    async_set_service_schema(
+        hass,
+        "oasira",
+        "add_label_to_entity",
+        {
+            "name": "Add label to entity",
+            "description": "Add a label to an entity.",
+            "fields": {
+                "entity_id": {
+                    "description": "The entity to update",
+                    "required": True,
+                    "selector": {"entity": {}},
+                },
+                "label": {
+                    "description": "The label to apply to the entity",
+                    "required": True,
+                    "selector": {"label": {}},
+                },
+            },
+        },
     )
 
     hass.services.async_register(

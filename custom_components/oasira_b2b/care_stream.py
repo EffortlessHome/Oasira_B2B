@@ -1645,7 +1645,7 @@ class CareStreamer:
         session = async_get_clientsession(self._hass)
         try:
             async with session.post(
-                f"{self._base_url}/ingest/{path}",
+                f"{self._base_url}/api/ingest/{path}",
                 json=payload,
                 headers={"Authorization": f"Bearer {self._api_key}"},
                 timeout=REQUEST_TIMEOUT,
@@ -1665,7 +1665,11 @@ class CareStreamer:
                             "Oasira API rejected %s batch (%s); dropping it", path, response.status
                         )
                         return True
-                    _LOGGER.warning("Oasira API error %s; will retry", response.status)
+                    _LOGGER.warning(
+                        "Oasira API %s endpoint returned HTTP %s; will retry",
+                        path,
+                        response.status,
+                    )
                     return False
                 return True
         except (ClientError, asyncio.TimeoutError) as err:
